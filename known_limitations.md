@@ -1,70 +1,8 @@
-# Known Limitations
+# Open limitations
 
-Honest assessment of gaps as of May 19, 2026.
+- **Timing.** The historical signal involving a byte of the ML-KEM rejection secret remains open. A later clean comparison held that secret fixed. The recorded results establish neither key recovery nor timing sign-off. [Evidence and decision](https://github.com/mrcord77/citadel-v3/blob/bae30a73473c661aa033528214ec921ae8f05511/TIMING.md).
+- **Independent custody and recovery.** Local VMs demonstrated recovery and renewed approvals. Separate hardware, independent operators and independently retained authorities remain deployment requirements to rehearse. [Custody scope](https://github.com/mrcord77/citadel-v3/blob/bae30a73473c661aa033528214ec921ae8f05511/citadel-keystore/ROOT_CUSTODY_SCOPE.md).
+- **Capacity and provider selection.** ML-KEM 0.3.3 remains pinned. Compare the candidate against a same-binary control on representative hardware with declared throughput and latency targets. [Provider decision](https://github.com/mrcord77/citadel-v3/blob/bae30a73473c661aa033528214ec921ae8f05511/PROVIDER_DECISION_LOG.md).
+- **Assurance.** The formal models, published vectors, local tests and optional FIPS-feature build each cover specific properties. Independent review and deployment validation remain open. [Security maturity](https://github.com/mrcord77/citadel-v3/blob/bae30a73473c661aa033528214ec921ae8f05511/SECURITY_MATURITY.md).
 
-## Critical gaps (block production deployment)
-
-**No independent security audit.** No external cryptographer or security
-firm has reviewed the system. This is the primary deployment blocker.
-All other evidence is self-generated.
-
-## Significant gaps
-
-**ml-kem v0.2.3 is experimental.** The crate has not received independent
-security audit. ACVP vector execution (50/50 passed) confirms algorithmic
-correctness but not implementation security (side channels, memory safety
-in unsafe blocks, etc.). The hybrid construction mitigates this: X25519
-provides a classical security floor independent of any ML-KEM flaw.
-
-**ml-dsa v0.1.0-rc.9 is a release candidate.** The signing crate is
-pre-stable. Version pinned; upgrade gated on explicit review.
-
-**No side-channel analysis.** No timing, power, cache, or electromagnetic
-side-channel testing has been performed. The ml-kem crate claims
-constant-time operations but this has not been independently verified
-for our usage.
-
-**No HSM integration.** Master key material exists in process memory.
-TPM/HSM integration is a planned future feature.
-
-## Moderate gaps
-
-**Single-node validation only.** The distributed Redis replay backend
-has not been tested under network partition or split-brain conditions.
-Multi-node cluster validation has not been performed.
-
-**No transport-layer PQ protection.** The hybrid envelope operates at
-the application layer. TLS connections to the API remain classically
-protected. Post-quantum TLS integration is future work.
-
-**No formal proofs.** Security properties are verified by testing
-(190 tests, property-based proofs, stress tests) but not by formal
-theorem proving or model checking.
-
-**Supply chain partially addressed.** cargo-audit and cargo-deny pass,
-but reproducible builds and build attestation are not yet implemented.
-
-## Minor gaps
-
-**Single hardware platform benchmarked.** Bare-metal measurements are
-from AMD Ryzen 9700X / Windows 11 only. Linux and ARM measurements
-are future work.
-
-**ACVP vectors executed but not officially submitted.** 50 NIST vectors
-passed byte-identical, but the system has not completed the formal
-NIST ACVP submission process.
-
-## What is NOT a gap
-
-These items are sometimes assumed to be problems but are intentionally
-out of scope or adequately addressed:
-
-- Classical cryptographic confidence: X25519, AES-256-GCM, HKDF-SHA256,
-  and SHA-3 are well-studied and standardized. No novel primitives.
-- Algorithm selection: ML-KEM-768 is the NIST-specified parameter set
-  for CNSA 2.0 software applications.
-- Test coverage: 190 tests, 50 ACVP vectors, property proofs,
-  concurrency stress, adversarial testing, fuzz testing.
-- License compliance: all dependencies use permissive licenses.
-- Replay governance: fail-closed, atomic, domain-scoped, property-tested,
-  stress-tested under 100-thread contention.
+[May 2026 edition of this page](https://github.com/mrcord77/citadel-review/blob/1084c10566225c2c6eb571a0d76857f8666437bf/known_limitations.md)

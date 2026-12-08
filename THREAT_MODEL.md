@@ -1,60 +1,9 @@
-# Threat Model
+# Security boundaries
 
-## In-scope adversaries
+Citadel authenticates the caller and checks domain, scopes, key state and record binding on the documented API paths. The application controls which rows a permitted caller may request. Opening an authentic envelope does not identify its sender. Ephemeral sender-side X25519 alone does not guarantee secrecy of archived records after recipient key compromise. [Guarantee boundaries](https://github.com/mrcord77/citadel-v3/blob/bae30a73473c661aa033528214ec921ae8f05511/SECURITY_GUARANTEES.md).
 
-| Adversary | Capability | Citadel response |
-|-----------|-----------|-----------------|
-| Passive observer | Records all ciphertext | Hybrid envelope: confidentiality requires breaking both X25519 and ML-KEM |
-| Active attacker | Injects, replays, modifies traffic | AES-256-GCM authentication + atomic replay governance |
-| CRQC adversary | Shor's algorithm on ECC | ML-KEM-768 component survives; session key protected |
-| HNDL adversary | Archives traffic for future quantum decryption | ML-KEM provides forward protection for archived data |
+Availability and rollback depend on custody. An older application backup needs current credential, revocation/checkpoint and provider witness state. A process holding a software root key falls within the trusted computing base. The local recovery tests used different provider kernels on one physical computer. [Implementation threat model](https://github.com/mrcord77/citadel-v3/blob/bae30a73473c661aa033528214ec921ae8f05511/THREAT_MODEL.md) and [recovery evidence](https://github.com/mrcord77/citadel-v3/blob/bae30a73473c661aa033528214ec921ae8f05511/deploy/VALIDATION.md).
 
-## Out-of-scope (acknowledged non-goals)
+The A3/A4 combiner proofs apply under the assumptions of their formal models. Timing behavior is a separate implementation question. The historical private-byte observation remains unresolved. [Model results](https://github.com/mrcord77/citadel-v3/blob/bae30a73473c661aa033528214ec921ae8f05511/gauntlet/tier12_combiner_proof/README.md) and [timing record](https://github.com/mrcord77/citadel-v3/blob/bae30a73473c661aa033528214ec921ae8f05511/TIMING.md).
 
-| Threat | Why excluded | Risk level |
-|--------|-------------|-----------|
-| Physical server access | Requires separate physical security | High if applicable |
-| OS / hypervisor compromise | Kernel-level access bypasses all user-space crypto | High if applicable |
-| Master key out-of-band exposure | Social engineering / insider threat | High if applicable |
-| Hardware side channels (timing, power, cache, EM) | Requires specialized equipment and physical proximity | Medium |
-| Supply chain compromise | Dependency injection, compiler tampering | Medium — partially mitigated by cargo-audit |
-| Malicious dependency insertion | Trojan crates | Medium — partially mitigated by cargo-audit |
-
-## Key security boundaries
-
-### Boundary 1: Hybrid envelope
-- X25519 failure alone does not break confidentiality
-- ML-KEM failure alone does not break confidentiality
-- Both must fail for an adversary to recover plaintext
-- HKDF-SHA256 domain separation prevents cross-context key reuse
-
-### Boundary 2: Replay store
-- Fail-closed: store outage = denial, not bypass
-- Atomic claim: TOCTOU prevention through single lock acquisition
-- Domain isolation: cross-domain claims impossible
-- Release semantics: failed decryption releases the claim (prevents ciphertext poisoning)
-
-### Boundary 3: Capability enforcement
-- Dual-layer: issuance and validation are separate steps
-- Instance-bound: tokens from restarted instances are rejected
-- Fail-closed: missing enforcer = all operations denied
-
-### Boundary 4: Key hierarchy
-- Role constraints: DEK cannot be created under Root (runtime validation)
-- Domain boundaries: keys never traverse domains
-- Re-wrapping: KEK revocation cascades to DEKs but does not require re-encryption
-
-## Known weaknesses (honest disclosure)
-
-1. No independent security audit has been conducted
-2. ml-kem v0.2.3 carries "experimental" designation
-3. ml-dsa v0.1.0-rc.9 is a release candidate
-4. No HSM integration — master key in process memory
-5. Side-channel analysis has not been performed
-6. Single-node validation only — no cluster testing
-7. Transport layer (TLS) is not PQ-protected
-8. No formal proofs — properties verified by testing, not theorem proving
-
-## Questions for reviewers
-
-See REVIEW_QUESTIONS.md for specific areas where feedback is requested.
+[May 2026 edition of this page](https://github.com/mrcord77/citadel-review/blob/1084c10566225c2c6eb571a0d76857f8666437bf/THREAT_MODEL.md)
