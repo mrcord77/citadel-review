@@ -1,93 +1,17 @@
-# Citadel v3 — Review Package
+# Citadel technical review
 
-Prepared: May 19, 2026
-Author: Andre Cordero
-Repository: https://github.com/mrcord77/rust_citadel (public core)
-Licensing:
-  Public core (citadel-envelope): AGPL-3.0-or-later
-  Operational layer (6 crates):    Proprietary, not included in this package
+**December 8, 2026.** Reviewers can inspect the complete public Citadel v3 workspace, including the envelope, keystore, authorization, API, signer and provider service. This edition follows the revision merged in [PR #33](https://github.com/mrcord77/citadel-v3/pull/33). Start with the [pinned implementation guide](https://github.com/mrcord77/citadel-v3/blob/bae30a73473c661aa033528214ec921ae8f05511/README.md) and [review scope](SCOPE.md).
 
-Public technical review artifacts for Citadel.
+## Choose the material for your review
 
-Public code:
-https://github.com/mrcord77/rust_citadel
+| If you are reviewing | Start here |
+| --- | --- |
+| The original Rust foundation | [Original source and history](https://github.com/mrcord77/rust_citadel/tree/63414096a50847f6f69bb6e0a3c92297b8fc9996) |
+| The May 2026 paper or its measurements | [Submitted manuscript](paper/Citadel_Hybrid_PQ_Paper_v14_SUBMITTED.docx), [published DOI](https://doi.org/10.5281/zenodo.20293651) and [evidence provenance](VERSION.md) |
+| The current system | [Architecture](ARCHITECTURE.md), [threat model](THREAT_MODEL.md) and [open limitations](known_limitations.md) |
+| What passed and how to check it | [Validation](VALIDATION.md) and [reproduction commands](COMMANDS.md) |
+| An independent assessment | [Audit request](AUDIT_REQUEST.md) and [review questions](REVIEW_QUESTIONS.md) |
 
-This repository contains review evidence only and excludes the proprietary operational layer.
+The May artifacts document one historical campaign. The December edition links evidence produced by the implementation project. Citadel remains beta. Independent security review, deployment-hardware capacity and independently operated recovery remain open.
 
-## Citation
-
-Paper DOI: https://doi.org/10.5281/zenodo.20293651
-
-Zenodo archive:
-https://zenodo.org/records/20293651
-
-Public implementation:
-https://github.com/mrcord77/rust_citadel
-
-## What is Citadel
-
-A self-hosted hybrid post-quantum key management system in Rust combining
-X25519 (RFC 7748) with ML-KEM-768 (FIPS 203) via HKDF-SHA256 and AES-256-GCM.
-Designed for quantum-transition key lifecycle management.
-
-## Current status
-
-- Evaluation-stage prototype
-- 190 tests, 0 failures (Linux rustc 1.75.0, Windows rustc 1.95.0 MSVC)
-- 50 NIST ACVP ML-KEM-768 vectors executed, 0 failures
-- Bare-metal benchmarks on dedicated AMD Ryzen 9700X hardware
-- Dependency audit: 0 production advisories (278 crates scanned)
-- License compliance: all dependencies permissive, AGPL-compatible
-- NOT independently audited
-- NOT FIPS 140-3 certified
-- NOT recommended for production without independent review
-
-## What we are asking for
-
-Technical review of the hybrid construction, operational governance model,
-and implementation. See REVIEW_QUESTIONS.md for 15 specific areas where
-feedback is requested.
-
-## Package contents
-
-```
-README.md                  This file
-ARCHITECTURE.md            System design: envelope, hierarchy, replay, caps, policy
-THREAT_MODEL.md            Adversaries, security boundaries, honest weaknesses
-VALIDATION.md              Complete evidence summary with all results
-REVIEW_QUESTIONS.md        15 specific technical questions for reviewers
-SCOPE.md                   Public vs confidential review boundaries
-COMMANDS.md                Exact commands to reproduce all evidence
-known_limitations.md       Honest gaps and future work
-
-paper/
-  Citadel_Hybrid_PQ_Paper_v14_FINAL.docx
-
-benchmarks/
-  benchmark_results.txt    Bare-metal, N=100,000 (AMD Ryzen 9700X)
-  comparative_results.txt  X25519 vs ML-KEM vs Hybrid side-by-side
-
-acvp/
-  acvp_results.txt         50 NIST ACVP ML-KEM-768 vector results
-
-test_results/
-  property_results.txt     proptest replay + hierarchy proofs (8/8 passed)
-  concurrency_results.txt  Multi-threaded stress tests (4/4 passed)
-  supply_chain_audit.txt   cargo-audit report
-  license_check.txt        cargo-deny license compliance
-```
-
-## Public / proprietary boundary
-
-| Crate | Status | Role |
-|-------|--------|------|
-| citadel-envelope | Public | Hybrid KEM, HKDF, AES-256-GCM, wire format |
-| citadel-keystore | Proprietary | Key lifecycle, hierarchy, replay, adaptive policy |
-| citadel-core | Proprietary | Capability tokens, two-layer enforcement |
-| citadel-api | Proprietary | HTTP interface, auth, rate limiting |
-| citadel-signer | Proprietary | ML-DSA-65 signing (isolated from KEM) |
-| citadel-ffi | Proprietary | C/Python/Java bindings |
-| citadel-cli | Proprietary | Command-line interface |
-
-Source access to proprietary crates is available under NDA for scoped
-audit engagements. See SCOPE.md for details.
+[May 2026 edition of this page](https://github.com/mrcord77/citadel-review/blob/1084c10566225c2c6eb571a0d76857f8666437bf/README.md)

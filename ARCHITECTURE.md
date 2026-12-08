@@ -1,92 +1,12 @@
-# Architecture Overview
+# Architecture under review
 
-## Hybrid Envelope (citadel-envelope)
+| Path | What the application or operator relies on |
+| --- | --- |
+| Ordinary stored record | A3 combines X25519 and ML-KEM-768. A4 combines P-384 and ML-KEM-1024. Both use AES-256-GCM. Authorized callers can read a stored record repeatedly with the correct record identity, context and associated data. |
+| Single-use managed message | A replay claim gates decryption. Its persistence and sharing depend on the configured replay store. |
+| Linux provider-backed records | An enrolled X-Wing provider participates in the opt-in record path. Experimental dual-provider protection requires X-Wing and HQC-1 v5.1 for the selected records or project wrapping keys. |
+| Root and domain custody | The Linux file-root profile loads an external master key into process memory. It protects logical Root and Domain material. Converting a project wrapping key changes the dependencies of its child records. |
 
-The cryptographic core. Combines X25519 ephemeral Diffie-Hellman with
-ML-KEM-768 key encapsulation. Both produce 32-byte shared secrets,
-concatenated into 64 bytes of HKDF-SHA256 input key material with
-domain-separated context binding. Output: 32-byte AES-256-GCM key.
+The optional AWS-LC FIPS-feature build reports module identity and operating mode. Citadel has no product validation. For the format, exact key hierarchy and feature boundaries, consult the [wire specification](https://github.com/mrcord77/citadel-v3/blob/bae30a73473c661aa033528214ec921ae8f05511/WIRE_SPEC_V2.md), [root custody description](https://github.com/mrcord77/citadel-v3/blob/bae30a73473c661aa033528214ec921ae8f05511/citadel-keystore/ROOT_CUSTODY_SCOPE.md) and [upgrade register](https://github.com/mrcord77/citadel-v3/blob/bae30a73473c661aa033528214ec921ae8f05511/citadel-kem/UPGRADE_STATUS.md).
 
-Key sizes:
-- Hybrid public key: 1,216 bytes (32 X25519 + 1,184 ML-KEM)
-- Hybrid private key: 2,432 bytes (32 X25519 + 2,400 ML-KEM)
-- Fixed ciphertext overhead: 1,154 bytes per record
-- Wire format: self-describing with version/suite header
-
-Security property: confidentiality holds if either X25519 OR ML-KEM
-remains secure. Forward secrecy through ephemeral X25519 keygen per
-operation.
-
-Dependencies: ml-kem 0.2.3, x25519-dalek 2, aes-gcm 0.10, hkdf 0.12,
-zeroize 1.7, rand_core 0.6
-
-## Key Hierarchy (citadel-keystore)
-
-Four levels aligned with NIST SP 800-57:
-
-```
-Root (offline, protects hierarchy)
-  └── Domain (per-tenant / per-environment)
-       └── KEK (key-encrypting key, wraps DEKs)
-            └── DEK (data-encrypting key, encrypts user data)
-```
-
-KEK and DEK secrets are sealed under the parent's hybrid public key.
-The hierarchy itself is post-quantum protected, not just the data layer.
-
-Role validation is runtime-enforced at key generation time (not
-compile-time). A DEK cannot be created under a Root key; the system
-returns a structured error.
-
-Key re-wrapping allows DEK migration after KEK revocation without
-re-encrypting application data.
-
-## Replay Governance (citadel-keystore)
-
-Every decryption is gated by an atomic replay claim. Properties:
-
-- Fail-closed: if the replay store is unavailable, decryption is denied
-- Atomic: single lock acquisition prevents TOCTOU races
-- Domain-scoped: claims in domain A cannot interfere with domain B
-- Release on decrypt failure: prevents ciphertext-poisoning attacks
-
-Backends: MemoryReplayStore (single instance), FileReplayStore,
-RedisReplayStore (distributed).
-
-Fail-closed holds for all backends including Redis: connection failure
-produces denial, not unprotected access.
-
-## Capability Authorization (citadel-core)
-
-Two-layer model:
-
-Layer 1 (StateEnforcer): issues cryptographically generated tokens
-after checking key state, domain membership, and operation type.
-
-Layer 2 (Keystore): re-validates each token at execution time against
-the issuing instance. Tokens from a restarted instance are rejected.
-
-Fail-closed: without a bound StateEnforcer, all operations error.
-
-## Adaptive Threat Response (citadel-keystore)
-
-Maps security events to a rolling threat score across five levels
-(Low through Critical). As the score rises:
-- Rotation intervals shorten
-- Usage caps tighten
-- Grace periods shrink
-
-## Signing (citadel-signer)
-
-ML-DSA-65 (FIPS 204) signing, structurally isolated from the KEM layer.
-No key types shared between citadel-signer and citadel-envelope.
-
-## Type Safety
-
-Rust compile-time: KEM keys and signing keys are distinct types.
-Algorithm-level key confusion is a compile error.
-
-Rust runtime: hierarchy parent-child role constraints validated during
-key generation.
-
-Sensitive material wrapped in Zeroizing<T> for deterministic cleanup.
+[May 2026 edition of this page](https://github.com/mrcord77/citadel-review/blob/1084c10566225c2c6eb571a0d76857f8666437bf/ARCHITECTURE.md)

@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 title: "Citadel: Hybrid Post-Quantum Key Management Architecture Combining X25519 and ML-KEM-768 in Rust"
 
-message: "If you use or cite this work, please cite the Zenodo DOI."
+message: "Use this DOI to cite the historical paper. For a software assessment, also identify the reviewed implementation commit from VERSION.md."
 
 authors:
   - family-names: Cordero
