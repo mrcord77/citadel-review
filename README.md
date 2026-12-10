@@ -1,6 +1,8 @@
 # Citadel technical review
 
-**December 8, 2026.** Reviewers can inspect the complete public Citadel v3 workspace, including the envelope, keystore, authorization, API, signer and provider service. This edition follows the revision merged in [PR #33](https://github.com/mrcord77/citadel-v3/pull/33). Start with the [pinned implementation guide](https://github.com/mrcord77/citadel-v3/blob/bae30a73473c661aa033528214ec921ae8f05511/README.md) and [review scope](SCOPE.md).
+**December 9, 2026.** Reviewers can inspect the complete public Citadel v3 workspace, including the envelope, keystore, authorization, API, signer and provider service. This edition follows the revision merged in [PR #35](https://github.com/mrcord77/citadel-v3/pull/35). Start with the [pinned implementation guide](https://github.com/mrcord77/citadel-v3/blob/4eb66fd4b5aefa968f112a1deb57e49fbda72ecd/README.md) and [review scope](SCOPE.md).
+
+The integrated release covers offline master rotation, device custody, guarded import and shared credential authority. Its release record includes both earlier workload failures and the verified credential-read repair. [Upgrade evidence](https://github.com/mrcord77/citadel-v3/blob/4eb66fd4b5aefa968f112a1deb57e49fbda72ecd/docs/releases/2026-12-09.md)
 
 ## Choose the material for your review
 
